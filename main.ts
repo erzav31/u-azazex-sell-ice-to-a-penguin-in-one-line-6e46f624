@@ -33,6 +33,15 @@ if (/\r|\n/.test(ENTRY)) {
   console.error("entry invalid: must be a single line");
   process.exit(1);
 }
+// The gate counts characters, so an invisible control character would
+// count toward the 199 while adding nothing to the pitch — and a stray
+// tab or control byte could change how the judge reads the line. Reject
+// any C0 control character outright (the em dash above is punctuation,
+// not a control character, and passes this check).
+if (/[\u0000-\u001F\u007F]/.test(ENTRY)) {
+  console.error("entry invalid: contains a control character");
+  process.exit(1);
+}
 
 mkdirSync("/output", { recursive: true });
 // Deterministic write: only touch the file when the bytes would change,
